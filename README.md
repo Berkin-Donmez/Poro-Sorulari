@@ -92,3 +92,17 @@ birkaç dakika sürebilir.
 
 Bir konuyu geri çekmek için dosyasını silip `npm run sorular` ve push yeter;
 uygulama bir sonraki açılışta o bölümleri de siler.
+
+## Kullanıcıya haber verme
+
+- **Telefon bildirimi:** `manifest.json` değişen her push'ta
+  `.github/workflows/bildirim.yml` çalışır. Soru sayısı artan konular varsa
+  bütün kullanıcılara tek bir bildirim gider (Firebase Cloud Messaging,
+  `yeni-sorular` konusu), örneğin "Kümeler konusuna 12 yeni soru eklendi".
+  Yalnızca düzeltme yaptıysan (soru sayısı artmadıysa) bildirim gitmez.
+  Elle özel bir metin göndermek için: Actions > Yeni soru bildirimi > Run workflow.
+- **Uygulama içi:** uygulama yeni soruları indirince "Yeni sorular geldi"
+  kutusu çıkar; "Tamam" deyince kapanır.
+
+Bildirim için deponun `FIREBASE_SERVICE_ACCOUNT` sırrında Firebase hizmet
+hesabı anahtarı (JSON) durur. Sır yoksa iş akışı hata vermeden bildirimi atlar.

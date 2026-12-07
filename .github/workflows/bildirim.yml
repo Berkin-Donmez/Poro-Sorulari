@@ -1,0 +1,43 @@
+name: Yeni soru bildirimi
+
+# manifest.json değişince (yani `npm run sorular` sonrası push) soru sayısı
+# artan konular için uygulama kullanıcılarına bildirim gönderir.
+# Elle çalıştırıp özel bir metin de gönderilebilir (Actions > Yeni soru
+# bildirimi > Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+  workflow_dispatch:
+    inputs:
+      mesaj:
+        description: 'Bildirim metni (boş bırakılırsa manifest değişikliğinden yazılır)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  bildirim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Önceki manifest
+        run: |
+          if git cat-file -e "${{ github.event.before }}:manifest.json" 2>/dev/null; then
+            git show "${{ github.event.before }}:manifest.json" > "$RUNNER_TEMP/onceki.json"
+          elif git cat-file -e HEAD~1:manifest.json 2>/dev/null; then
+            git show HEAD~1:manifest.json > "$RUNNER_TEMP/onceki.json"
+          fi
+
+      - name: Bildirimi gönder
+        env:
+          ONCEKI_MANIFEST: ${{ runner.temp }}/onceki.json
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          OZEL_MESAJ: ${{ github.event.inputs.mesaj }}
+        run: node .github/scripts/bildirim.mjs
